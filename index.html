@@ -80,10 +80,16 @@
       border-color: #3ea6ff;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .header-upload-btn {
-      background-color: #272727;
+      background-color: #16a34a;
       color: #ffffff;
-      border: 1px solid #3f3f3f;
+      border: none;
       width: 40px;
       height: 40px;
       border-radius: 50%;
@@ -96,9 +102,8 @@
     }
 
     .header-upload-btn:hover {
-      background-color: #16a34a;
-      border-color: #16a34a;
-      transform: scale(1.06);
+      background-color: #15803d;
+      transform: scale(1.07);
     }
 
     main {
@@ -466,10 +471,10 @@
       background-color: #1f1f1f;
       width: 100%;
       max-width: 1220px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       border-radius: 14px;
-      padding: 24px;
+      padding: 22px;
       border: 1px solid #333;
     }
 
@@ -477,11 +482,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal-header h2 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: #ffffff;
     }
 
@@ -495,6 +500,107 @@
 
     .close-modal:hover {
       color: #ffffff;
+    }
+
+    /* ਅਪਲੋਡ ਮੋਡ ਟੈਬਸ (ਫਾਈਲ ਜਾਂ ਕੈਮਰਾ) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #3a3a3a;
+      background-color: #141414;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-tab.active {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    /* ਕੈਮਰਾ ਰਿਕਾਰਡਿੰਗ ਬਾਕਸ */
+    .camera-box {
+      display: none;
+      background-color: #0b0b0b;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .camera-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #000000;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .camera-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .rec-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background-color: rgba(220, 38, 38, 0.9);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-rec-start {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-rec-start:hover {
+      background-color: #b91c1c;
+    }
+
+    .btn-rec-stop {
+      background-color: #f59e0b;
+      color: #0f0f0f;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
     }
 
     .form-label {
@@ -518,7 +624,7 @@
     }
 
     .form-textarea {
-      min-height: 75px;
+      min-height: 70px;
       resize: vertical;
     }
 
@@ -727,7 +833,7 @@
   <!-- ਉੱਪਰਲਾ ਹੈਡਰ -->
   <header>
     <div class="logo" onclick="closePlayer()">
-      <span class="logo-icon" onclick="event.stopPropagation(); openPasswordModal('edit');" title="Edit">▶</span>
+      <span class="logo-icon" onclick="event.stopPropagation(); openPasswordModal();" title="Edit">▶</span>
       <span>Kamboj Tube</span>
     </div>
 
@@ -735,8 +841,11 @@
       <input type="text" id="searchInput" placeholder="ਵੀਡੀਓ ਲੱਭੋ..." oninput="renderVideos()">
     </div>
 
-    <!-- ਸਿੱਧੀ ਵੀਡੀਓ ਅਪਲੋਡ ਕਰਨ ਦਾ ਬਟਨ (ਪਾਸਵਰਡ: 2005) -->
-    <button class="header-upload-btn" onclick="openPasswordModal('upload')" title="Google Drive 'ਤੇ ਵੀਡੀਓ ਅਪਲੋਡ ਕਰੋ">⬆</button>
+    <!-- ਬਿਨਾਂ ਪਾਸਵਰਡ ਤੋਂ ਸਿੱਧਾ ਅਪਲੋਡ / ਕੈਮਰਾ ਰਿਕਾਰਡਿੰਗ ਬਟਨ -->
+    <div class="header-actions">
+      <button class="header-upload-btn" onclick="openUploadModal('file')" title="ਵੀਡੀਓ ਅਪਲੋਡ ਕਰੋ">⬆</button>
+      <button class="header-upload-btn" style="background-color: #dc2626;" onclick="openUploadModal('camera')" title="ਕੈਮਰੇ ਨਾਲ ਰਿਕਾਰਡ ਕਰਕੇ ਅਪਲੋਡ ਕਰੋ">📷</button>
+    </div>
   </header>
 
   <main>
@@ -784,11 +893,11 @@
     </div>
   </main>
 
-  <!-- ਪਾਸਵਰਡ ਮਾਡਲ -->
+  <!-- ਪਾਸਵਰਡ ਮਾਡਲ (ਸਿਰਫ਼ Edit ਲਿਸਟ ਲਈ) -->
   <div id="passwordModal" class="modal-backdrop">
     <div class="modal-box" style="max-width: 380px;">
       <div class="modal-header">
-        <h2>🔒 ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ</h2>
+        <h2>🔒 Edit ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ</h2>
         <button class="close-modal" onclick="closeModals()">&times;</button>
       </div>
       <input type="password" id="passwordInput" class="form-input" placeholder="ਪਾਸਵਰਡ ਲਿਖੋ...">
@@ -797,11 +906,11 @@
     </div>
   </div>
 
-  <!-- ਸਿੱਧੀ ਵੀਡੀਓ ਅਪਲੋਡ ਮਾਡਲ (Google Apps Script) -->
+  <!-- ਸਿੱਧੀ ਵੀਡੀਓ ਅਪਲੋਡ ਅਤੇ ਕੈਮਰਾ ਰਿਕਾਰਡਿੰਗ ਮਾਡਲ (ਬਿਨਾਂ ਪਾਸਵਰਡ ਤੋਂ) -->
   <div id="uploadModal" class="modal-backdrop">
     <div class="modal-box" style="max-width: 580px;">
       <div class="modal-header">
-        <h2>⬆️ Google Drive 'ਤੇ ਵੀਡੀਓ ਅਪਲੋਡ ਕਰੋ</h2>
+        <h2>⬆️ ਵੀਡੀਓ ਅਪਲੋਡ / ਕੈਮਰਾ ਰਿਕਾਰਡਿੰਗ</h2>
         <button class="close-modal" onclick="closeModals()">&times;</button>
       </div>
 
@@ -810,12 +919,33 @@
         <div id="uploadProgressBar" class="upload-progress-bar"></div>
       </div>
 
-      <label class="form-label">Google Apps Script Web App URL (ਇੱਕ ਵਾਰ ਸੇਵ ਕਰਨਾ ਹੈ)</label>
-      <input type="text" id="scriptUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/...../exec">
+      <!-- ਟੈਬ: ਫਾਈਲ ਚੁਣੋ ਜਾਂ ਕੈਮਰੇ ਨਾਲ ਰਿਕਾਰਡ ਕਰੋ -->
+      <div class="mode-tabs">
+        <button id="tabFileBtn" class="mode-tab active" onclick="switchUploadMode('file')">📁 ਫਾਈਲ ਚੁਣੋ</button>
+        <button id="tabCamBtn" class="mode-tab" onclick="switchUploadMode('camera')">📷 ਕੈਮਰਾ ਰਿਕਾਰਡ</button>
+      </div>
 
-      <div class="upload-drop-box" onclick="document.getElementById('videoFileInput').click()">
-        <input type="file" id="videoFileInput" accept="video/*" style="display: none;" onchange="handleVideoFileSelect(event)">
-        <p id="selectedFileLabel" style="font-size: 0.98rem; color: #93c5fd;">🎬 ਵੀਡੀਓ ਫਾਈਲ ਚੁਣਨ ਲਈ ਇੱਥੇ ਕਲਿੱਕ ਕਰੋ (ਵੱਧ ਤੋਂ ਵੱਧ ~35 MB)</p>
+      <!-- ਫਾਈਲ ਚੁਣਨ ਵਾਲਾ ਸੈਕਸ਼ਨ -->
+      <div id="fileSection">
+        <div class="upload-drop-box" onclick="document.getElementById('videoFileInput').click()">
+          <input type="file" id="videoFileInput" accept="video/*" style="display: none;" onchange="handleVideoFileSelect(event)">
+          <p id="selectedFileLabel" style="font-size: 0.98rem; color: #93c5fd;">🎬 ਵੀਡੀਓ ਫਾਈਲ ਚੁਣਨ ਲਈ ਇੱਥੇ ਕਲਿੱਕ ਕਰੋ (ਵੱਧ ਤੋਂ ਵੱਧ ~35 MB)</p>
+        </div>
+      </div>
+
+      <!-- ਕੈਮਰਾ ਰਿਕਾਰਡਿੰਗ ਵਾਲਾ ਸੈਕਸ਼ਨ -->
+      <div id="cameraSection" class="camera-box">
+        <div class="camera-video-wrap">
+          <video id="cameraPreview" autoplay muted playsinline></video>
+          <video id="recordedPlayback" controls playsinline style="display: none;"></video>
+          <div id="recBadge" class="rec-badge">● REC <span id="recTimerText">00:00</span></div>
+        </div>
+        <div class="camera-controls">
+          <button id="startRecBtn" class="btn-rec-start" onclick="startCameraRecording()">🔴 ਰਿਕਾਰਡ ਸ਼ੁਰੂ ਕਰੋ</button>
+          <button id="stopRecBtn" class="btn-rec-stop" onclick="stopCameraRecording()">⏹ ਰੋਕੋ</button>
+          <button id="switchCamBtn" class="btn-secondary" style="padding: 8px 14px;" onclick="switchCameraFacing()">🔄 ਕੈਮਰਾ ਬਦਲੋ</button>
+          <button id="retakeBtn" class="btn-secondary" style="padding: 8px 14px; display: none;" onclick="retakeCameraVideo()">↺ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ</button>
+        </div>
       </div>
 
       <label class="form-label">ਵੀਡੀਓ ਦਾ ਨਾਮ</label>
@@ -823,11 +953,11 @@
 
       <div class="form-row-2">
         <div>
-          <label class="form-label">ਕੁੱਲ ਸਮਾਂ (ਆਪਣੇ ਆਪ ਭਰੇਗਾ)</label>
+          <label class="form-label">ਕੁੱਲ ਸਮਾਂ</label>
           <input type="text" id="upDuration" class="form-input" placeholder="ਜਿਵੇਂ: 05:20">
         </div>
         <div>
-          <label class="form-label">ਮੈਮਰੀ (ਆਪਣੇ ਆਪ ਭਰੇਗੀ)</label>
+          <label class="form-label">ਮੈਮਰੀ</label>
           <input type="text" id="upSize" class="form-input" placeholder="ਜਿਵੇਂ: 18.5 MB">
         </div>
       </div>
@@ -836,7 +966,7 @@
       <textarea id="upInfo" class="form-textarea" placeholder="ਵੀਡੀਓ ਬਾਰੇ ਕੁਝ ਲਿਖੋ..."></textarea>
 
       <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
-        <button class="btn-secondary" onclick="openExcelEditor()">✏️ Edit ਲਿਸਟ</button>
+        <button class="btn-secondary" onclick="closeModals()">ਬੰਦ ਕਰੋ</button>
         <button id="startUploadBtn" class="btn-download" onclick="uploadVideoToDriveAndTube()">⬆️ ਅਪਲੋਡ & ਸ਼ਾਮਲ ਕਰੋ</button>
       </div>
     </div>
@@ -873,7 +1003,7 @@
         <div class="action-group">
           <button class="btn-secondary" onclick="addExcelRow()">+ ਨਵੀਂ ਲਾਈਨ ਜੋੜੋ</button>
           <button class="btn-secondary" onclick="addMultipleRows(5)">+ 5 ਲਾਈਨਾਂ ਜੋੜੋ</button>
-          <button class="btn-upload-accent" onclick="openUploadModal()">⬆️ ਨਵੀਂ ਵੀਡੀਓ ਅਪਲੋਡ ਕਰੋ</button>
+          <button class="btn-upload-accent" onclick="openUploadModal('file')">⬆️ ਨਵੀਂ ਵੀਡੀਓ ਅਪਲੋਡ ਕਰੋ</button>
         </div>
         <div class="action-group">
           <button class="btn-download" onclick="downloadUpdatedHTML()">⬇ HTML ਡਾਊਨਲੋਡ ਕਰੋ</button>
@@ -885,21 +1015,27 @@
 
   <script>
     const EDIT_PASSWORD = "2005";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxs9XxQ30BTAMxsK5blO7tlltzIjKSVHZHsowLS-U8mTdO1Nt7epA6HyA2urasCki5gCg/exec";
     const FIREBASE_DB_URL = "https://kamboj-apps-default-rtdb.firebaseio.com/kamboj_tube_videos.json";
-    const FIREBASE_CONFIG_URL = "https://kamboj-apps-default-rtdb.firebaseio.com/kamboj_tube_config.json";
     const STORAGE_KEY = "kamboj_tube_videos_cache";
     const SAVED_LINKS_KEY = "kamboj_tube_saved_links_icons";
     const WATCH_PROGRESS_KEY = "kamboj_tube_watch_progress";
-    const SCRIPT_URL_KEY = "kamboj_tube_script_url";
 
     let videos = [];
     let savedOnDevice = JSON.parse(localStorage.getItem(SAVED_LINKS_KEY)) || {};
     let watchProgress = JSON.parse(localStorage.getItem(WATCH_PROGRESS_KEY)) || {};
-    let appsScriptUrl = localStorage.getItem(SCRIPT_URL_KEY) || "";
     let currentVideoId = null;
     let watchTimer = null;
-    let pendingActionAfterPassword = "edit";
     let selectedUploadFile = null;
+
+    // ਕੈਮਰਾ ਰਿਕਾਰਡਿੰਗ ਵੇਰੀਏਬਲ
+    let cameraStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recTimerInterval = null;
+    let recSeconds = 0;
+    let currentFacingMode = "environment"; // ਮੋਬਾਈਲ 'ਤੇ ਪਹਿਲਾਂ ਪਿਛਲਾ ਕੈਮਰਾ
+    let recordedBlobUrl = null;
 
     /* ========== ਸਮਾਂ (Duration / Seconds) ਹੈਲਪਰ ========== */
     function parseDurationToSeconds(durationStr) {
@@ -995,30 +1131,18 @@
     /* ========== Firebase ਲੋਡ / ਸੇਵ ========== */
     async function loadVideosFromFirebase() {
       try {
-        const [vidRes, cfgRes] = await Promise.all([
-          fetch(FIREBASE_DB_URL),
-          fetch(FIREBASE_CONFIG_URL).catch(() => null)
-        ]);
+        const response = await fetch(FIREBASE_DB_URL);
+        if (!response.ok) throw new Error("Firebase fetch error");
+        const data = await response.json();
 
-        if (vidRes && vidRes.ok) {
-          const data = await vidRes.json();
-          if (Array.isArray(data)) {
-            videos = data.filter(Boolean);
-          } else if (data && typeof data === "object") {
-            videos = Object.values(data).filter(Boolean);
-          } else {
-            videos = [];
-          }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+        if (Array.isArray(data)) {
+          videos = data.filter(Boolean);
+        } else if (data && typeof data === "object") {
+          videos = Object.values(data).filter(Boolean);
+        } else {
+          videos = [];
         }
-
-        if (cfgRes && cfgRes.ok) {
-          const cfg = await cfgRes.json();
-          if (cfg && cfg.appsScriptUrl) {
-            appsScriptUrl = cfg.appsScriptUrl;
-            localStorage.setItem(SCRIPT_URL_KEY, appsScriptUrl);
-          }
-        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
       } catch (error) {
         console.error("Firebase ਲੋਡ ਕਰਨ ਵਿੱਚ ਗਲਤੀ:", error);
         const cached = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -1041,20 +1165,8 @@
       return await response.json();
     }
 
-    async function saveScriptUrlToFirebase(url) {
-      appsScriptUrl = url;
-      localStorage.setItem(SCRIPT_URL_KEY, url);
-      try {
-        await fetch(FIREBASE_CONFIG_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ appsScriptUrl: url })
-        });
-      } catch (e) {}
-    }
-
-    /* ========== ਸਿੱਧੀ ਵੀਡੀਓ Google Drive 'ਤੇ ਅਪਲੋਡ ਕਰਨੀ ========== */
-    function openUploadModal() {
+    /* ========== ਅਪਲੋਡ ਅਤੇ ਕੈਮਰਾ ਰਿਕਾਰਡਿੰਗ ਫੰਕਸ਼ਨ ========== */
+    function openUploadModal(mode = "file") {
       closeModals();
       selectedUploadFile = null;
       document.getElementById("videoFileInput").value = "";
@@ -1063,10 +1175,172 @@
       document.getElementById("upDuration").value = "";
       document.getElementById("upSize").value = "";
       document.getElementById("upInfo").value = "";
-      document.getElementById("scriptUrlInput").value = appsScriptUrl || "";
       document.getElementById("uploadStatus").style.display = "none";
       document.getElementById("uploadProgressWrap").style.display = "none";
       document.getElementById("uploadModal").style.display = "flex";
+      switchUploadMode(mode);
+    }
+
+    function switchUploadMode(mode) {
+      const tabFile = document.getElementById("tabFileBtn");
+      const tabCam = document.getElementById("tabCamBtn");
+      const fileSec = document.getElementById("fileSection");
+      const camSec = document.getElementById("cameraSection");
+
+      if (mode === "camera") {
+        tabCam.classList.add("active");
+        tabFile.classList.remove("active");
+        fileSec.style.display = "none";
+        camSec.style.display = "block";
+        startCameraPreview();
+      } else {
+        tabFile.classList.add("active");
+        tabCam.classList.remove("active");
+        camSec.style.display = "none";
+        fileSec.style.display = "block";
+        stopCameraStream();
+      }
+    }
+
+    async function startCameraPreview() {
+      stopCameraStream();
+      const preview = document.getElementById("cameraPreview");
+      const playback = document.getElementById("recordedPlayback");
+      playback.style.display = "none";
+      preview.style.display = "block";
+      document.getElementById("startRecBtn").style.display = "inline-block";
+      document.getElementById("stopRecBtn").style.display = "none";
+      document.getElementById("switchCamBtn").style.display = "inline-block";
+      document.getElementById("retakeBtn").style.display = "none";
+      document.getElementById("recBadge").style.display = "none";
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: currentFacingMode },
+          audio: true
+        });
+        preview.srcObject = cameraStream;
+      } catch (err) {
+        try {
+          // ਜੇ environment ਕੈਮਰਾ ਨਾ ਹੋਵੇ ਤਾਂ ਕੋਈ ਵੀ ਉਪਲਬਧ ਕੈਮਰਾ ਚਾਲੂ ਕਰੋ
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          preview.srcObject = cameraStream;
+        } catch (err2) {
+          showUploadStatus("❌ ਕੈਮਰਾ ਜਾਂ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।", true);
+        }
+      }
+    }
+
+    function stopCameraStream() {
+      if (recTimerInterval) {
+        clearInterval(recTimerInterval);
+        recTimerInterval = null;
+      }
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      const preview = document.getElementById("cameraPreview");
+      if (preview) preview.srcObject = null;
+    }
+
+    function switchCameraFacing() {
+      currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+      startCameraPreview();
+    }
+
+    function startCameraRecording() {
+      if (!cameraStream) {
+        showUploadStatus("❌ ਪਹਿਲਾਂ ਕੈਮਰਾ ਚਾਲੂ ਹੋਣ ਦਿਓ।", true);
+        return;
+      }
+
+      recordedChunks = [];
+      recSeconds = 0;
+      document.getElementById("recTimerText").textContent = "00:00";
+      document.getElementById("uploadStatus").style.display = "none";
+
+      let mimeType = "";
+      if (MediaRecorder.isTypeSupported("video/mp4")) {
+        mimeType = "video/mp4";
+      } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) {
+        mimeType = "video/webm;codecs=vp8,opus";
+      } else if (MediaRecorder.isTypeSupported("video/webm")) {
+        mimeType = "video/webm";
+      }
+
+      try {
+        mediaRecorder = mimeType ? new MediaRecorder(cameraStream, { mimeType }) : new MediaRecorder(cameraStream);
+      } catch (e) {
+        mediaRecorder = new MediaRecorder(cameraStream);
+      }
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        clearInterval(recTimerInterval);
+        recTimerInterval = null;
+        document.getElementById("recBadge").style.display = "none";
+
+        const finalType = mediaRecorder.mimeType || "video/webm";
+        const ext = finalType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(recordedChunks, { type: finalType });
+        const fileName = `Kamboj_Video_${Date.now()}.${ext}`;
+
+        selectedUploadFile = new File([blob], fileName, { type: finalType });
+
+        // ਪ੍ਰੀਵਿਊ ਦਿਖਾਓ
+        const preview = document.getElementById("cameraPreview");
+        const playback = document.getElementById("recordedPlayback");
+        if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+        recordedBlobUrl = URL.createObjectURL(blob);
+
+        stopCameraStream();
+        preview.style.display = "none";
+        playback.src = recordedBlobUrl;
+        playback.style.display = "block";
+
+        document.getElementById("startRecBtn").style.display = "none";
+        document.getElementById("stopRecBtn").style.display = "none";
+        document.getElementById("switchCamBtn").style.display = "none";
+        document.getElementById("retakeBtn").style.display = "inline-block";
+
+        // ਨਾਮ, ਸਮਾਂ ਅਤੇ ਮੈਮਰੀ ਆਪਣੇ ਆਪ ਭਰੋ
+        if (!document.getElementById("upTitle").value.trim()) {
+          document.getElementById("upTitle").value = "ਕੈਮਰਾ ਵੀਡੀਓ " + new Date().toLocaleDateString("en-IN");
+        }
+        document.getElementById("upDuration").value = formatSeconds(recSeconds);
+        document.getElementById("upSize").value = formatFileSize(blob.size);
+        showUploadStatus(`✅ ਰਿਕਾਰਡਿੰਗ ਤਿਆਰ ਹੈ (${formatFileSize(blob.size)})। ਹੁਣ 'ਅਪਲੋਡ & ਸ਼ਾਮਲ ਕਰੋ' ਦਬਾਓ।`);
+      };
+
+      mediaRecorder.start();
+      document.getElementById("recBadge").style.display = "flex";
+      document.getElementById("startRecBtn").style.display = "none";
+      document.getElementById("stopRecBtn").style.display = "inline-block";
+      document.getElementById("switchCamBtn").style.display = "none";
+
+      recTimerInterval = setInterval(() => {
+        recSeconds++;
+        document.getElementById("recTimerText").textContent = formatSeconds(recSeconds);
+      }, 1000);
+    }
+
+    function stopCameraRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    }
+
+    function retakeCameraVideo() {
+      selectedUploadFile = null;
+      document.getElementById("uploadStatus").style.display = "none";
+      startCameraPreview();
     }
 
     function showUploadStatus(msg, isError = false) {
@@ -1083,14 +1357,12 @@
       selectedUploadFile = file;
       document.getElementById("selectedFileLabel").textContent = `✅ ਚੁਣੀ ਗਈ ਫਾਈਲ: ${file.name} (${formatFileSize(file.size)})`;
 
-      // ਫਾਈਲ ਦਾ ਨਾਮ ਅਤੇ ਮੈਮਰੀ ਆਪਣੇ ਆਪ ਭਰੋ
       const cleanName = file.name.replace(/\.[^/.]+$/, "");
       if (!document.getElementById("upTitle").value.trim()) {
         document.getElementById("upTitle").value = cleanName;
       }
       document.getElementById("upSize").value = formatFileSize(file.size);
 
-      // ਵੀਡੀਓ ਦੀ ਕੁੱਲ ਲੰਬਾਈ (Duration) ਆਪਣੇ ਆਪ ਪੜ੍ਹੋ
       const tempVideo = document.createElement("video");
       tempVideo.preload = "metadata";
       const objUrl = URL.createObjectURL(file);
@@ -1104,7 +1376,6 @@
     }
 
     async function uploadVideoToDriveAndTube() {
-      const scriptUrl = document.getElementById("scriptUrlInput").value.trim();
       const title = document.getElementById("upTitle").value.trim();
       const duration = document.getElementById("upDuration").value.trim();
       const size = document.getElementById("upSize").value.trim();
@@ -1113,16 +1384,12 @@
       const progWrap = document.getElementById("uploadProgressWrap");
       const progBar = document.getElementById("uploadProgressBar");
 
-      if (!scriptUrl || !scriptUrl.startsWith("https://script.google.com/")) {
-        showUploadStatus("❌ ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ Google Apps Script Web App URL ਦਰਜ ਕਰੋ।", true);
-        return;
-      }
       if (!selectedUploadFile) {
-        showUploadStatus("❌ ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਕੋਈ ਵੀਡੀਓ ਫਾਈਲ ਚੁਣੋ।", true);
+        showUploadStatus("❌ ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਕੋਈ ਵੀਡੀਓ ਚੁਣੋ ਜਾਂ ਕੈਮਰੇ ਨਾਲ ਰਿਕਾਰਡ ਕਰੋ।", true);
         return;
       }
       if (selectedUploadFile.size > 38 * 1024 * 1024) {
-        showUploadStatus("❌ ਇਹ ਫਾਈਲ 38 MB ਤੋਂ ਵੱਡੀ ਹੈ। ਵੱਡੀ ਵੀਡੀਓ ਸਿੱਧੀ Google Drive ਐਪ ਤੋਂ ਅਪਲੋਡ ਕਰਕੇ Edit ਵਿੱਚ ਲਿੰਕ ਪੇਸਟ ਕਰੋ।", true);
+        showUploadStatus("❌ ਇਹ ਫਾਈਲ 38 MB ਤੋਂ ਵੱਡੀ ਹੈ। ਵੱਡੀ ਵੀਡੀਓ Google Drive ਐਪ ਤੋਂ ਅਪਲੋਡ ਕਰਕੇ Edit ਵਿੱਚ ਲਿੰਕ ਪੇਸਟ ਕਰੋ।", true);
         return;
       }
 
@@ -1133,15 +1400,9 @@
       showUploadStatus("⏳ ਵੀਡੀਓ ਫਾਈਲ ਤਿਆਰ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...");
 
       try {
-        await saveScriptUrlToFirebase(scriptUrl);
-
-        // ਫਾਈਲ ਨੂੰ Base64 ਵਿੱਚ ਬਦਲਣਾ
         const base64Data = await new Promise((resolve, reject) => {
           const reader = new FileReader();
-          reader.onload = () => {
-            const result = reader.result;
-            resolve(result.split(",")[1]);
-          };
+          reader.onload = () => resolve(reader.result.split(",")[1]);
           reader.onerror = reject;
           reader.readAsDataURL(selectedUploadFile);
         });
@@ -1155,7 +1416,7 @@
           base64: base64Data
         };
 
-        const response = await fetch(scriptUrl, {
+        const response = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
@@ -1167,7 +1428,7 @@
         }
 
         progBar.style.width = "85%";
-        showUploadStatus("🔥 Kamboj Tube (Firebase) ਵਿੱਚ ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ...");
+        showUploadStatus("🔥 Kamboj Tube ਵਿੱਚ ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ...");
 
         const newVideo = {
           id: resData.fileId,
@@ -1179,7 +1440,7 @@
           uploadedAt: getCurrentDateTime()
         };
 
-        videos.unshift(newVideo); // ਨਵੀਂ ਵੀਡੀਓ ਸਭ ਤੋਂ ਉੱਪਰ ਜੋੜੋ
+        videos.unshift(newVideo);
         await saveVideosToFirebase(videos);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
 
@@ -1471,8 +1732,7 @@
       }
     }
 
-    function openPasswordModal(action = "edit") {
-      pendingActionAfterPassword = action;
+    function openPasswordModal() {
       document.getElementById("passwordInput").value = "";
       document.getElementById("passwordError").style.display = "none";
       document.getElementById("passwordModal").style.display = "flex";
@@ -1483,17 +1743,14 @@
       const entered = document.getElementById("passwordInput").value.trim();
       if (entered === EDIT_PASSWORD) {
         document.getElementById("passwordModal").style.display = "none";
-        if (pendingActionAfterPassword === "upload") {
-          openUploadModal();
-        } else {
-          openExcelEditor();
-        }
+        openExcelEditor();
       } else {
         document.getElementById("passwordError").style.display = "block";
       }
     }
 
     function closeModals() {
+      stopCameraStream();
       document.getElementById("passwordModal").style.display = "none";
       document.getElementById("editModal").style.display = "none";
       document.getElementById("uploadModal").style.display = "none";
