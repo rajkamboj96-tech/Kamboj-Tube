@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kamboj Tube</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #0f0f0f;
+      color: #f1f1f1;
+      min-height: 100vh;
+    }
+
+    /* YouTube ਵਰਗਾ ਉੱਪਰਲਾ ਹੈਡਰ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: #0f0f0f;
+      border-bottom: 1px solid #272727;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .logo-icon {
+      background-color: #ff0000;
+      color: #ffffff;
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s, background-color 0.2s;
+    }
+
+    .logo-icon:hover {
+      background-color: #cc0000;
+      transform: scale(1.06);
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 550px;
+      display: flex;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 16px;
+      border: 1px solid #303030;
+      border-radius: 20px;
+      background-color: #121212;
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: #3ea6ff;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ਮੁੱਖ ਵੀਡੀਓ ਪਲੇਅਰ ਸੈਕਸ਼ਨ */
+    .player-section {
+      display: none;
+      margin-bottom: 30px;
+      background-color: #181818;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid #272727;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background-color: #000000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-wrapper:fullscreen {
+      padding-bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+    }
+
+    /* Google Drive ਦਾ ਉੱਪਰਲਾ ਸ਼ੇਅਰ/ਪੌਪ-ਆਊਟ ਬਟਨ ਪੂਰੀ ਤਰ੍ਹਾਂ ਲੁਕਾਉਣ ਲਈ */
+    .video-wrapper iframe {
+      position: absolute;
+      top: -60px;
+      left: 0;
+      width: 100%;
+      height: calc(100% + 60px);
+      border: none;
+    }
+
+    /* ਪਾਰਦਰਸ਼ੀ (Transparent) ਬੈਕਗ੍ਰਾਊਂਡ ਵਾਲੇ ਕੰਟਰੋਲ ਬਟਨ */
+    .video-overlay-controls {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background-color: transparent;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: transparent;
+      color: #ffffff;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.18);
+      transform: scale(1.08);
+    }
+
+    .icon-btn.close-btn:hover {
+      background-color: rgba(220, 38, 38, 0.75);
+      border-color: rgba(220, 38, 38, 0.9);
+    }
+
+    .player-meta {
+      margin-top: 14px;
+    }
+
+    .now-playing-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .now-playing-details {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .now-playing-desc {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      color: #cccccc;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    /* YouTube ਵਰਗੀ ਵੀਡੀਓ ਗਰਿੱਡ */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .video-card {
+      background-color: #181818;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid #242424;
+    }
+
+    .video-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      border-color: #3f3f3f;
+    }
+
+    .video-card.active {
+      border: 2px solid #ff0000;
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background-color: #000000;
+      overflow: hidden;
+    }
+
+    .thumb-box img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .video-card:hover .play-overlay {
+      opacity: 1;
+    }
+
+    .play-circle {
+      width: 54px;
+      height: 54px;
+      background-color: rgba(255, 0, 0, 0.9);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+      font-size: 1.4rem;
+      padding-left: 4px;
+    }
+
+    .card-info {
+      padding: 12px 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f1f1f1;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: #aaaaaa;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: #8b949e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #262626;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #aaaaaa;
+      background-color: #181818;
+      border-radius: 12px;
+      border: 1px dashed #333;
+    }
+
+    /* ਮਾਡਲ (ਪਾਸਵਰਡ ਅਤੇ Excel-ਵਰਗਾ Edit ਪੈਨਲ) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 15px;
+    }
+
+    .modal-box {
+      background-color: #1f1f1f;
+      width: 100%;
+      max-width: 1150px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 24px;
+      border: 1px solid #333;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.25rem;
+      color: #ffffff;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      color: #aaaaaa;
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+
+    .close-modal:hover {
+      color: #ffffff;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #3a3a3a;
+      background-color: #121212;
+      color: #ffffff;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .error-text {
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .status-text {
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      color: #38bdf8;
+      display: none;
+    }
+
+    /* Excel ਵਰਗੀ ਟੇਬਲ */
+    .excel-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      background-color: #141414;
+    }
+
+    .excel-table th {
+      background-color: #272727;
+      color: #f1f1f1;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      border: 1px solid #3a3a3a;
+    }
+
+    .excel-table td {
+      border: 1px solid #333333;
+      padding: 0;
+      vertical-align: middle;
+    }
+
+    .excel-table td.row-num {
+      width: 40px;
+      text-align: center;
+      background-color: #1f1f1f;
+      color: #888888;
+      font-size: 0.85rem;
+    }
+
+    .excel-table td.row-action {
+      width: 55px;
+      text-align: center;
+      background-color: #1a1a1a;
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 42px;
+      padding: 8px 10px;
+      border: none;
+      background-color: transparent;
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .cell-input:focus {
+      background-color: #1e293b;
+      box-shadow: inset 0 0 0 2px #3ea6ff;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background-color: #3ea6ff;
+      color: #0f0f0f;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background-color: #65b8ff;
+    }
+
+    .btn-download {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-download:hover {
+      background-color: #15803d;
+    }
+
+    .btn-secondary {
+      background-color: #2e2e2e;
+      color: #ffffff;
+      border: 1px solid #444;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: #3f3f3f;
+    }
+
+    .btn-row-del {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .btn-row-del:hover {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ਉੱਪਰਲਾ ਹੈਡਰ -->
+  <header>
+    <div class="logo" onclick="closePlayer()">
+      <span class="logo-icon" onclick="event.stopPropagation(); openPasswordModal();" title="Edit">▶</span>
+      <span>Kamboj Tube</span>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="ਵੀਡੀਓ ਲੱਭੋ..." oninput="renderVideos()">
+    </div>
+  </header>
+
+  <main>
+    <!-- ਮੁੱਖ ਵੀਡੀਓ ਪਲੇਅਰ -->
+    <section id="playerSection" class="player-section">
+      <div id="videoContainer" class="video-wrapper">
+        <div class="video-overlay-controls">
+          <button class="icon-btn" onclick="playPrevVideo()" title="Previous Video">⏮</button>
+          <button class="icon-btn" onclick="playNextVideo()" title="Next Video">⏭</button>
+          <button class="icon-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+          <button class="icon-btn close-btn" onclick="closePlayer()" title="Close">✕</button>
+        </div>
+        <iframe id="videoFrame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+
+      <div class="player-meta">
+        <div id="nowPlayingTitle" class="now-playing-title"></div>
+        <div id="nowPlayingDetails" class="now-playing-details"></div>
+        <div id="nowPlayingDesc" class="now-playing-desc"></div>
+      </div>
+    </section>
+
+    <!-- ਵੀਡੀਓ ਗਰਿੱਡ -->
+    <div id="videoGrid" class="video-grid">
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <p style="font-size: 1.05rem;">⏳ ਵੀਡੀਓਜ਼ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ਪਾਸਵਰਡ ਮਾਡਲ -->
+  <div id="passwordModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="modal-header">
+        <h2>🔒 Edit ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ</h2>
+        <button class="close-modal" onclick="closeModals()">&times;</button>
+      </div>
+      <input type="password" id="passwordInput" class="form-input" placeholder="ਪਾਸਵਰਡ ਲਿਖੋ...">
+      <div id="passwordError" class="error-text">ਗਲਤ ਪਾਸਵਰਡ! ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ।</div>
+      <button class="btn-primary" style="width: 100%;" onclick="checkPassword()">ਅੱਗੇ ਵਧੋ</button>
+    </div>
+  </div>
+
+  <!-- Excel ਵਰਗਾ Edit ਮਾਡਲ -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>✏️ ਵੀਡੀਓ ਲਿਸਟ ਐਡਿਟ ਕਰੋ (Firebase Connected)</h2>
+        <button class="close-modal" onclick="closeModals()">&times;</button>
+      </div>
+
+      <div id="syncStatus" class="status-text"></div>
+
+      <div class="excel-wrapper">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th style="width: 40px; text-align: center;">#</th>
+              <th style="width: 22%;">ਵੀਡੀਓ ਦਾ ਨਾਮ</th>
+              <th style="width: 34%;">ਵੀਡੀਓ ਦਾ ਡਰਾਈਵ ਲਿੰਕ</th>
+              <th style="width: 26%;">ਵੀਡੀਓ ਬਾਰੇ ਜਾਣਕਾਰੀ</th>
+              <th style="width: 12%;">ਮੈਮਰੀ (MB/GB)</th>
+              <th style="width: 55px; text-align: center;">ਹਟਾਓ</th>
+            </tr>
+          </thead>
+          <tbody id="excelBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <div class="action-group">
+          <button class="btn-secondary" onclick="addExcelRow()">+ ਨਵੀਂ ਲਾਈਨ ਜੋੜੋ</button>
+          <button class="btn-secondary" onclick="addMultipleRows(5)">+ 5 ਲਾਈਨਾਂ ਜੋੜੋ</button>
+        </div>
+        <div class="action-group">
+          <button class="btn-download" onclick="downloadUpdatedHTML()">⬇ HTML ਡਾਊਨਲੋਡ ਕਰੋ</button>
+          <button id="saveBtn" class="btn-primary" onclick="saveExcelData(true)">☁️ Firebase 'ਤੇ ਸੇਵ ਕਰੋ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EDIT_PASSWORD = "2005";
+    const FIREBASE_DB_URL = "https://kamboj-apps-default-rtdb.firebaseio.com/kamboj_tube_videos.json";
+    const STORAGE_KEY = "kamboj_tube_videos_cache";
+
+    let videos = [];
+    let currentVideoId = null;
+
+    // Firebase ਤੋਂ ਸਾਰੀਆਂ ਵੀਡੀਓਜ਼ ਲੋਡ ਕਰਨੀਆਂ
+    async function loadVideosFromFirebase() {
+      try {
+        const response = await fetch(FIREBASE_DB_URL);
+        if (!response.ok) throw new Error("Firebase fetch error");
+        const data = await response.json();
+
+        if (Array.isArray(data)) {
+          videos = data.filter(Boolean);
+        } else if (data && typeof data === "object") {
+          videos = Object.values(data).filter(Boolean);
+        } else {
+          videos = [];
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+      } catch (error) {
+        console.error("Firebase ਲੋਡ ਕਰਨ ਵਿੱਚ ਗਲਤੀ:", error);
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        videos = Array.isArray(cached) ? cached : [];
+      }
+      renderVideos();
+    }
+
+    // Firebase ਵਿੱਚ ਸਾਰੀਆਂ ਵੀਡੀਓਜ਼ ਸੇਵ ਕਰਨੀਆਂ
+    async function saveVideosToFirebase(videoList) {
+      const response = await fetch(FIREBASE_DB_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(videoList)
+      });
+      if (!response.ok) throw new Error("Firebase save failed");
+      return await response.json();
+    }
+
+    function extractFileId(url) {
+      if (!url) return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const pattern of patterns) {
+        const match = url.match(pattern);
+        if (match && match[1]) return match[1];
+      }
+      const trimmed = url.trim();
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(trimmed)) return trimmed;
+      return null;
+    }
+
+    function getCurrentDateTime() {
+      const now = new Date();
+      return now.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function getThumbnailUrl(fileId) {
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w640`;
+    }
+
+    function handleThumbError(img, fileId) {
+      if (!img.dataset.fallbackTried) {
+        img.dataset.fallbackTried = "true";
+        img.src = `https://lh3.googleusercontent.com/d/${fileId}=w640`;
+      } else {
+        img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+            <rect width="640" height="360" fill="#1e293b"/>
+            <circle cx="320" cy="180" r="45" fill="#ff0000"/>
+            <polygon points="308,158 308,202 345,180" fill="#ffffff"/>
+          </svg>`
+        );
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    }
+
+    function renderVideos() {
+      const grid = document.getElementById("videoGrid");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = videos.filter(v =>
+        (v.title || "").toLowerCase().includes(query) ||
+        (v.info || "").toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="font-size: 1.1rem; margin-bottom: 8px;">ਕੋਈ ਵੀਡੀਓ ਨਹੀਂ ਮਿਲੀ</p>
+            <p style="font-size: 0.9rem;">ਉੱਪਰ ਲਾਲ <strong>▶</strong> ਬਟਨ ਦਬਾਓ (ਪਾਸਵਰਡ: 2005) ਅਤੇ ਵੀਡੀਓਜ਼ ਸ਼ਾਮਲ ਕਰੋ।</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(video => `
+        <div class="video-card ${video.id === currentVideoId ? 'active' : ''}" onclick="playVideo('${video.id}')">
+          <div class="thumb-box">
+            <img 
+              src="${getThumbnailUrl(video.id)}" 
+              alt="${escapeHtml(video.title)}" 
+              loading="lazy"
+              onerror="handleThumbError(this, '${video.id}')"
+            >
+            <div class="play-overlay">
+              <div class="play-circle">▶</div>
+            </div>
+          </div>
+          <div class="card-info">
+            <div class="card-title" title="${escapeHtml(video.title)}">${escapeHtml(video.title)}</div>
+            ${video.info ? `<div class="card-desc">${escapeHtml(video.info)}</div>` : ''}
+            <div class="card-meta">
+              <span>📅 ${escapeHtml(video.uploadedAt || 'ਤਰੀਕ ਉਪਲਬਧ ਨਹੀਂ')}</span>
+              ${video.size ? `<span>💾 ${escapeHtml(video.size)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function playVideo(fileId) {
+      const video = videos.find(v => v.id === fileId);
+      if (!video) return;
+
+      currentVideoId = fileId;
+      document.getElementById("videoFrame").src = `https://drive.google.com/file/d/${fileId}/preview?autoplay=1`;
+      document.getElementById("nowPlayingTitle").textContent = video.title;
+
+      let detailsHtml = `<span>📅 ਅਪਲੋਡ: ${escapeHtml(video.uploadedAt || 'ਉਪਲਬਧ ਨਹੀਂ')}</span>`;
+      if (video.size) {
+        detailsHtml += `<span>💾 ਮੈਮਰੀ: ${escapeHtml(video.size)}</span>`;
+      }
+      document.getElementById("nowPlayingDetails").innerHTML = detailsHtml;
+      document.getElementById("nowPlayingDesc").textContent = video.info || "";
+      document.getElementById("playerSection").style.display = "block";
+
+      renderVideos();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function playPrevVideo() {
+      if (videos.length === 0) return;
+      const currentIndex = videos.findIndex(v => v.id === currentVideoId);
+      const prevIndex = (currentIndex - 1 + videos.length) % videos.length;
+      playVideo(videos[prevIndex].id);
+    }
+
+    function playNextVideo() {
+      if (videos.length === 0) return;
+      const currentIndex = videos.findIndex(v => v.id === currentVideoId);
+      const nextIndex = (currentIndex + 1) % videos.length;
+      playVideo(videos[nextIndex].id);
+    }
+
+    function closePlayer() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+      currentVideoId = null;
+      document.getElementById("playerSection").style.display = "none";
+      document.getElementById("videoFrame").src = "";
+      renderVideos();
+    }
+
+    function toggleFullscreen() {
+      const videoContainer = document.getElementById("videoContainer");
+      if (!document.fullscreenElement) {
+        if (videoContainer.requestFullscreen) {
+          videoContainer.requestFullscreen();
+        } else if (videoContainer.webkitRequestFullscreen) {
+          videoContainer.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    function openPasswordModal() {
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("passwordError").style.display = "none";
+      document.getElementById("passwordModal").style.display = "flex";
+      setTimeout(() => document.getElementById("passwordInput").focus(), 100);
+    }
+
+    function checkPassword() {
+      const entered = document.getElementById("passwordInput").value.trim();
+      if (entered === EDIT_PASSWORD) {
+        document.getElementById("passwordModal").style.display = "none";
+        openExcelEditor();
+      } else {
+        document.getElementById("passwordError").style.display = "block";
+      }
+    }
+
+    function closeModals() {
+      document.getElementById("passwordModal").style.display = "none";
+      document.getElementById("editModal").style.display = "none";
+    }
+
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById("syncStatus");
+      el.textContent = msg;
+      el.style.color = isError ? "#f87171" : "#4ade80";
+      el.style.display = "block";
+    }
+
+    function openExcelEditor() {
+      const tbody = document.getElementById("excelBody");
+      tbody.innerHTML = "";
+      document.getElementById("syncStatus").style.display = "none";
+
+      videos.forEach(v => {
+        addExcelRow(
+          v.title,
+          v.link || `https://drive.google.com/file/d/${v.id}/view`,
+          v.info,
+          v.size || "",
+          v.uploadedAt || ""
+        );
+      });
+
+      addMultipleRows(3);
+      document.getElementById("editModal").style.display = "flex";
+    }
+
+    function addExcelRow(title = "", link = "", info = "", size = "", uploadedAt = "") {
+      const tbody = document.getElementById("excelBody");
+      const tr = document.createElement("tr");
+      tr.dataset.uploadedAt = uploadedAt;
+
+      tr.innerHTML = `
+        <td class="row-num"></td>
+        <td><input type="text" class="cell-input col-title" placeholder="ਵੀਡੀਓ ਦਾ ਨਾਮ..." value="${escapeHtml(title)}"></td>
+        <td><input type="text" class="cell-input col-link" placeholder="Google Drive ਲਿੰਕ ਪੇਸਟ ਕਰੋ..." value="${escapeHtml(link)}"></td>
+        <td><input type="text" class="cell-input col-info" placeholder="ਵੀਡੀਓ ਬਾਰੇ ਜਾਣਕਾਰੀ..." value="${escapeHtml(info)}"></td>
+        <td><input type="text" class="cell-input col-size" placeholder="ਜਿਵੇਂ: 45 MB" value="${escapeHtml(size)}"></td>
+        <td class="row-action"><button class="btn-row-del" onclick="removeExcelRow(this)" title="ਹਟਾਓ">🗑</button></td>
+      `;
+
+      tbody.appendChild(tr);
+      updateRowNumbers();
+    }
+
+    function addMultipleRows(count) {
+      for (let i = 0; i < count; i++) {
+        addExcelRow();
+      }
+    }
+
+    function removeExcelRow(btn) {
+      btn.closest("tr").remove();
+      updateRowNumbers();
+    }
+
+    function updateRowNumbers() {
+      const rows = document.querySelectorAll("#excelBody tr");
+      rows.forEach((row, index) => {
+        row.querySelector(".row-num").textContent = index + 1;
+      });
+    }
+
+    function collectExcelRows() {
+      const rows = document.querySelectorAll("#excelBody tr");
+      const updatedVideos = [];
+
+      rows.forEach((row) => {
+        const title = row.querySelector(".col-title").value.trim();
+        const link = row.querySelector(".col-link").value.trim();
+        const info = row.querySelector(".col-info").value.trim();
+        const size = row.querySelector(".col-size").value.trim();
+        const existingDate = row.dataset.uploadedAt;
+
+        const fileId = extractFileId(link);
+        if (fileId) {
+          updatedVideos.push({
+            id: fileId,
+            title: title || `ਵੀਡੀਓ #${updatedVideos.length + 1}`,
+            link: link,
+            info: info,
+            size: size,
+            uploadedAt: existingDate || getCurrentDateTime()
+          });
+        }
+      });
+
+      return updatedVideos;
+    }
+
+    async function saveExcelData(shouldClose = true) {
+      const saveBtn = document.getElementById("saveBtn");
+      const updatedVideos = collectExcelRows();
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "⏳ ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...";
+
+      try {
+        await saveVideosToFirebase(updatedVideos);
+        videos = updatedVideos;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+
+        if (currentVideoId) {
+          const activeVid = videos.find(v => v.id === currentVideoId);
+          if (activeVid) {
+            document.getElementById("nowPlayingTitle").textContent = activeVid.title;
+            document.getElementById("nowPlayingDesc").textContent = activeVid.info || "";
+          } else {
+            closePlayer();
+          }
+        }
+
+        renderVideos();
+        showStatus("✅ Firebase 'ਤੇ ਸਫਲਤਾਪੂਰਵਕ ਸੇਵ ਹੋ ਗਿਆ!");
+
+        if (shouldClose) {
+          setTimeout(() => closeModals(), 700);
+        }
+      } catch (error) {
+        console.error(error);
+        showStatus("❌ Firebase 'ਤੇ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਜਾਂ Firebase Rules ਚੈੱਕ ਕਰੋ।", true);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "☁️ Firebase 'ਤੇ ਸੇਵ ਕਰੋ";
+      }
+    }
+
+    async function downloadUpdatedHTML() {
+      await saveExcelData(false);
+
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("#passwordModal").style.display = "none";
+      clone.querySelector("#editModal").style.display = "none";
+      clone.querySelector("#playerSection").style.display = "none";
+      clone.querySelector("#videoFrame").setAttribute("src", "");
+      clone.querySelector("#excelBody").innerHTML = "";
+      clone.querySelector("#searchInput").setAttribute("value", "");
+
+      const htmlString = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("passwordInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") checkPassword();
+    });
+
+    // ਸ਼ੁਰੂਆਤ ਵਿੱਚ Firebase ਤੋਂ ਵੀਡੀਓਜ਼ ਲੋਡ ਕਰੋ
+    loadVideosFromFirebase();
+  </script>
+
+</body>
+</html>
